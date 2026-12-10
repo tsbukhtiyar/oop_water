@@ -37,12 +37,12 @@ java -cp out ui.Main
 water-purification/
 ├── README.md
 ├── docs/
-│   ├── uml_class_diagram.png      ← UML-диаграмма классов (картинка)
+│   ├── uml_class_diagram.png      UML-диаграмма классов (картинка)
 └── src/
-    ├── water/                     ← «вода» и нормы качества
+    ├── water/                     «вода» и нормы качества
     │   ├── Water.java
     │   └── WaterQualityStandard.java
-    ├── chain/                     ← цепочка ответственности и этапы
+    ├── chain/                     цепочка ответственности и этапы
     │   ├── PurificationStage.java     (абстрактный обработчик цепочки)
     │   ├── MechanicalFilter.java
     │   ├── ChemicalFilter.java
@@ -52,15 +52,15 @@ water-purification/
     │   ├── StageParameter.java        (настраиваемый параметр этапа)
     │   ├── PurificationReport.java    (отчёт о прохождении цепочки)
     │   └── StepResult.java            (результат одного этапа)
-    ├── decorator/                 ← декораторы этапов
+    ├── decorator/                 декораторы этапов
     │   ├── StageDecorator.java        (абстрактный декоратор)
     │   ├── ActivatedCarbonDecorator.java
     │   ├── UltravioletDecorator.java
     │   └── FineMeshDecorator.java
-    ├── core/                      ← сборка системы
+    ├── core/                      сборка системы
     │   ├── PurificationSystem.java    (хранит этапы, связывает их в цепочку, запускает)
     │   └── StageFactory.java          (создаёт этапы и декораторы по номеру из меню)
-    └── ui/                        ← консольный интерфейс
+    └── ui/                        консольный интерфейс
         ├── Main.java
         └── ConsoleMenu.java
 ```
@@ -71,7 +71,6 @@ water-purification/
 ### Вода (`Water`)
 
 | Показатель | Единицы | Норма питьевой воды |
-|---|---|---|
 | Механические примеси (взвесь) | мг/л | не более 1.5 |
 | Химические вещества | мг/л | не более 0.5 |
 | Бактерии | КОЕ/мл | не более 50 |
@@ -84,7 +83,6 @@ water-purification/
 ### Этапы очистки
 
 | Этап | Что делает | Параметры (диапазон) |
-|---|---|---|
 | Механический фильтр | уменьшает механические примеси | эффективность, % (0–95) |
 | Сорбционный фильтр | уменьшает химические вещества | эффективность, % (0–95) |
 | Хлорирование | убивает бактерии, но добавляет химию и снижает pH | доза хлора, мг/л (0–10) |
@@ -99,7 +97,6 @@ water-purification/
 ### Дополнения-декораторы
 
 | Дополнение | Что добавляет к этапу | Параметр |
-|---|---|---|
 | Угольная вставка | дополнительно убирает химические вещества | мощность, % (0–95) |
 | УФ-лампа | дополнительно убивает бактерии (без побочной химии) | мощность, % (0–99) |
 | Мелкая сетка | дополнительно задерживает взвесь | тонкость, % (0–95) |
@@ -118,12 +115,12 @@ water-purification/
 ```java
 public final Water process(Water water, PurificationReport report) {
     Water before = water.copy();
-    Water result = enabled ? applyFilter(water) : water;   // обработать (если этап включён)
+    Water result = enabled ? applyFilter(water) : water;
     report.addStep(new StepResult(getName(), enabled, before, result.copy()));
     if (next != null) {
-        return next.process(result, report);               // передать дальше по цепочке
+        return next.process(result, report);
     }
-    return result;                                         // конец цепочки
+    return result;
 }
 ```
 
@@ -145,8 +142,8 @@ public final Water process(Water water, PurificationReport report) {
 
 ```java
 public final Water applyFilter(Water water) {
-    Water result = component.applyFilter(water);   // сначала работа обёрнутого этапа
-    return applyAddon(result);                     // потом добавленная очистка
+    Water result = component.applyFilter(water);
+    return applyAddon(result);                     
 }
 ```
 
@@ -224,7 +221,6 @@ public final Water applyFilter(Water water) {
 Обозначения на картинке (по нотации курса):
 
 | Стрелка | Отношение |
-|---|---|
 | сплошная линия, закрашенный треугольник | ассоциация (класс хранит ссылку на другой) |
 | пунктирная линия, закрашенный треугольник | зависимость (использует как параметр или создаёт) |
 | сплошная линия, пустой треугольник | обобщение / наследование |
@@ -233,21 +229,6 @@ public final Water applyFilter(Water water) {
 
 Видимость: `+` публичный, `-` приватный, `#` защищённый; курсив — абстрактные классы и методы,
 подчёркивание — статические члены. Цвет заливки показывает пакет: `water`, `chain`, `decorator`, `core`, `ui`.
-
-Какие связи на диаграмме:
-
-- Наследование: пять конкретных этапов и `StageDecorator` наследуют `PurificationStage`; три конкретных
-  декоратора наследуют `StageDecorator`.
-- Агрегация: `StageDecorator` ◇— `PurificationStage` (поле `component`: декоратор содержит обёрнутый этап,
-  но этап может существовать и сам по себе).
-- Композиция: `ConsoleMenu` ◆— `PurificationSystem`; `PurificationSystem` ◆— `WaterQualityStandard`
-  и ◆— `PurificationStage` (список этапов); `PurificationStage` ◆— `StageParameter`;
-  `PurificationReport` ◆— `StepResult`.
-- Ассоциация: `PurificationSystem` → `Water` (исходная вода), `PurificationStage` → `PurificationStage`
-  (поле `next` — именно оно образует цепочку), `PurificationReport` → `Water`, `StepResult` → `Water`.
-- Зависимость: `Main` → `ConsoleMenu`; `ConsoleMenu` → `StageFactory`, `PurificationReport`, `Water`;
-  `StageFactory` → `PurificationStage`, `StageDecorator`; `PurificationSystem` → `PurificationReport`;
-  `PurificationStage` → `Water`, `PurificationReport`, `StepResult`; `WaterQualityStandard` → `Water`.
 
 Чтобы диаграмма не превратилась в «клубок», часть второстепенных связей не нарисована:
 
